@@ -2,41 +2,41 @@ document.addEventListener('DOMContentLoaded', () => {
   const API_BASE_URL = '/api';
 
   // --- DOM Elements ---
-  const routinesContainer = document.querySelector('#routines');
+  const plansContainer = document.querySelector('#plans');
   const assignmentsContainer = document.querySelector('#assignments');
   const tabs = document.querySelectorAll('.tab-link');
 
   // Modals
-  const routineModal = document.getElementById('routine-modal');
+  const planModal = document.getElementById('plan-modal');
   const assignModal = document.getElementById('assign-modal');
   const closeButtons = document.querySelectorAll('.close-btn');
 
   // Forms
-  const routineForm = document.getElementById('routine-form');
+  const planForm = document.getElementById('plan-form');
   const assignForm = document.getElementById('assign-form');
 
   // Buttons
-  const newRoutineBtn = document.getElementById('new-routine-btn');
-  const assignRoutineBtn = document.getElementById('assign-routine-btn');
-  const addExerciseBtn = document.getElementById('add-exercise-btn');
+  const newPlanBtn = document.getElementById('new-plan-btn');
+  const assignPlanBtn = document.getElementById('assign-plan-btn');
+  const addMealBtn = document.getElementById('add-meal-btn');
 
-  let currentRoutines = [];
+  let currentMealPlans = [];
 
   // --- API Functions ---
   const api = {
-    getRoutines: () => fetch(`${API_BASE_URL}/routines`).then(res => res.json()),
+    getMealPlans: () => fetch(`${API_BASE_URL}/meal-plans`).then(res => res.json()),
     getAssignments: () => fetch(`${API_BASE_URL}/assignments`).then(res => res.json()),
-    createRoutine: (data) => fetch(`${API_BASE_URL}/routines`, {
+    createMealPlan: (data) => fetch(`${API_BASE_URL}/meal-plans`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data),
     }).then(res => res.json()),
-    updateRoutine: (id, data) => fetch(`${API_BASE_URL}/routines/${id}`, {
+    updateMealPlan: (id, data) => fetch(`${API_BASE_URL}/meal-plans/${id}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data),
     }).then(res => res.json()),
-    deleteRoutine: (id) => fetch(`${API_BASE_URL}/routines/${id}`, { method: 'DELETE' }),
+    deleteMealPlan: (id) => fetch(`${API_BASE_URL}/meal-plans/${id}`, { method: 'DELETE' }),
     createAssignment: (data) => fetch(`${API_BASE_URL}/assignments`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -46,44 +46,45 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   // --- Render Functions ---
-  const renderRoutines = (routines) => {
-    routinesContainer.innerHTML = '';
-    if (routines.length === 0) {
-      routinesContainer.innerHTML = `<div class="empty-state"><h3>No routines created</h3><p>Get started by creating your first exercise routine.</p></div>`;
+  const renderMealPlans = (plans) => {
+    plansContainer.innerHTML = '';
+    if (plans.length === 0) {
+      plansContainer.innerHTML = `<div class="empty-state"><h3>No hay planes creados</h3><p>Comienza creando tu primer plan de alimentación.</p></div>`;
       return;
     }
     const grid = document.createElement('div');
     grid.className = 'card-grid';
-    routines.forEach(routine => {
+    plans.forEach(plan => {
       const card = document.createElement('div');
       card.className = 'card';
       card.innerHTML = `
         <div class="card-header">
           <div>
-            <h3 class="card-title">${routine.name}</h3>
-            <p class="card-description">${routine.exercises.length} exercise(s)</p>
+            <h3 class="card-title">${plan.name}</h3>
+            <p class="card-description">${plan.meals.length} comida(s)</p>
           </div>
           <div class="card-actions">
-            <button class="edit-btn" data-id="${routine.id}">Edit</button>
-            <button class="delete-btn" data-id="${routine.id}">Delete</button>
+            <button class="edit-btn" data-id="${plan.id}">Editar</button>
+            <button class="delete-btn" data-id="${plan.id}">Eliminar</button>
           </div>
         </div>
         <div class="card-content">
-          ${routine.description ? `<p>${routine.description}</p>` : ''}
+          ${plan.description ? `<p>${plan.description}</p>` : ''}
+          <p><strong>Inicio:</strong> ${new Date(plan.startDate).toLocaleDateString()} | <strong>Fin:</strong> ${new Date(plan.endDate).toLocaleDateString()}</p>
         </div>
         <div class="card-footer">
-          Created on ${new Date(routine.createdAt).toLocaleDateString()}
+          Creado el ${new Date(plan.createdAt).toLocaleDateString()}
         </div>
       `;
       grid.appendChild(card);
     });
-    routinesContainer.appendChild(grid);
+    plansContainer.appendChild(grid);
   };
 
   const renderAssignments = (assignments) => {
     assignmentsContainer.innerHTML = '';
      if (assignments.length === 0) {
-      assignmentsContainer.innerHTML = `<div class="empty-state"><h3>No assignments</h3><p>Assigned routines will appear here.</p></div>`;
+      assignmentsContainer.innerHTML = `<div class="empty-state"><h3>No hay asignaciones</h3><p>Los planes asignados aparecerán aquí.</p></div>`;
       return;
     }
     assignments.forEach(assignment => {
@@ -92,15 +93,15 @@ document.addEventListener('DOMContentLoaded', () => {
       card.innerHTML = `
         <div class="card-header">
             <div>
-                <h3 class="card-title">${assignment.routine.name}</h3>
-                <p class="card-description">Assigned to: ${assignment.userId}</p>
+                <h3 class="card-title">${assignment.mealPlan.name}</h3>
+                <p class="card-description">Asignado a: ${assignment.userId}</p>
             </div>
             <div class="card-actions">
-                <button class="delete-assign-btn" data-id="${assignment.id}">Delete</button>
+                <button class="delete-assign-btn" data-id="${assignment.id}">Eliminar</button>
             </div>
         </div>
         <div class="card-footer">
-          Assigned on ${new Date(assignment.assignedAt).toLocaleDateString()}
+          Asignado el ${new Date(assignment.assignedAt).toLocaleDateString()}
         </div>
       `;
       assignmentsContainer.appendChild(card);
@@ -108,57 +109,62 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   const loadData = async () => {
-    const [routines, assignments] = await Promise.all([api.getRoutines(), api.getAssignments()]);
-    currentRoutines = routines;
-    renderRoutines(routines);
+    const [plans, assignments] = await Promise.all([api.getMealPlans(), api.getAssignments()]);
+    currentMealPlans = plans;
+    renderMealPlans(plans);
     renderAssignments(assignments);
-    populateAssignModalRoutines(routines);
+    populateAssignModalPlans(plans);
   };
 
   // --- Modal & Form Handling ---
   const openModal = (modal) => modal.style.display = 'block';
   const closeModal = (modal) => modal.style.display = 'none';
 
-  const resetRoutineForm = () => {
-    routineForm.reset();
-    document.getElementById('routine-id').value = '';
-    document.getElementById('modal-title').textContent = 'Create New Routine';
-    document.getElementById('exercises-container').innerHTML = '';
-    addExerciseField();
+  const resetPlanForm = () => {
+    planForm.reset();
+    document.getElementById('plan-id').value = '';
+    document.getElementById('modal-title').textContent = 'Crear Nuevo Plan de Alimentación';
+    document.getElementById('meals-container').innerHTML = '';
+    addMealField();
   };
 
-  const addExerciseField = (exercise = { name: '', repetitions: '', instructions: ''}) => {
-    const container = document.getElementById('exercises-container');
-    const exerciseDiv = document.createElement('div');
-    exerciseDiv.className = 'exercise';
-    exerciseDiv.innerHTML = `
-      <div class="exercise-header" style="display:flex; justify-content:space-between; align-items:center;">
-        <h4>Exercise</h4>
-        <button type="button" class="remove-exercise-btn">Remove</button>
+  const addMealField = (meal = { name: '', type: 'desayuno', description: ''}) => {
+    const container = document.getElementById('meals-container');
+    const mealDiv = document.createElement('div');
+    mealDiv.className = 'meal';
+    mealDiv.innerHTML = `
+      <div class="meal-header" style="display:flex; justify-content:space-between; align-items:center;">
+        <h4>Comida</h4>
+        <button type="button" class="remove-meal-btn">Eliminar</button>
       </div>
       <div class="form-group">
-        <label>Exercise Name</label>
-        <input type="text" class="exercise-name" value="${exercise.name}" required>
+        <label>Nombre de la Comida</label>
+        <input type="text" class="meal-name" value="${meal.name}" required>
       </div>
       <div class="form-group">
-        <label>Repetitions/Series</label>
-        <input type="text" class="exercise-reps" value="${exercise.repetitions}">
+        <label>Tipo</label>
+        <select class="meal-type">
+          <option value="desayuno" ${meal.type === 'desayuno' ? 'selected' : ''}>Desayuno</option>
+          <option value="almuerzo" ${meal.type === 'almuerzo' ? 'selected' : ''}>Almuerzo</option>
+          <option value="comida" ${meal.type === 'comida' ? 'selected' : ''}>Comida</option>
+          <option value="snack" ${meal.type === 'snack' ? 'selected' : ''}>Snack</option>
+        </select>
       </div>
       <div class="form-group">
-        <label>Instructions</label>
-        <textarea class="exercise-instr">${exercise.instructions}</textarea>
+        <label>Descripción</label>
+        <textarea class="meal-description">${meal.description || ''}</textarea>
       </div>
     `;
-    container.appendChild(exerciseDiv);
+    container.appendChild(mealDiv);
   };
 
-  const populateAssignModalRoutines = (routines) => {
-    const select = document.getElementById('assign-routine-select');
-    select.innerHTML = '<option value="">Select a routine...</option>';
-    routines.forEach(r => {
+  const populateAssignModalPlans = (plans) => {
+    const select = document.getElementById('assign-plan-select');
+    select.innerHTML = '<option value="">Selecciona un plan...</option>';
+    plans.forEach(p => {
         const option = document.createElement('option');
-        option.value = r.id;
-        option.textContent = r.name;
+        option.value = p.id;
+        option.textContent = p.name;
         select.appendChild(option);
     });
   };
@@ -173,79 +179,84 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  newRoutineBtn.addEventListener('click', () => {
-    resetRoutineForm();
-    openModal(routineModal);
+  newPlanBtn.addEventListener('click', () => {
+    resetPlanForm();
+    openModal(planModal);
   });
 
-  assignRoutineBtn.addEventListener('click', () => {
+  assignPlanBtn.addEventListener('click', () => {
     assignForm.reset();
     openModal(assignModal);
   });
 
   closeButtons.forEach(btn => btn.addEventListener('click', () => {
-    closeModal(routineModal);
+    closeModal(planModal);
     closeModal(assignModal);
   }));
 
   window.addEventListener('click', (e) => {
-    if (e.target === routineModal) closeModal(routineModal);
+    if (e.target === planModal) closeModal(planModal);
     if (e.target === assignModal) closeModal(assignModal);
   });
 
-  addExerciseBtn.addEventListener('click', () => addExerciseField());
+  addMealBtn.addEventListener('click', () => addMealField());
 
-  document.getElementById('exercises-container').addEventListener('click', (e) => {
-    if (e.target.classList.contains('remove-exercise-btn')) {
-      e.target.closest('.exercise').remove();
+  document.getElementById('meals-container').addEventListener('click', (e) => {
+    if (e.target.classList.contains('remove-meal-btn')) {
+      e.target.closest('.meal').remove();
     }
   });
 
-  routineForm.addEventListener('submit', async (e) => {
+  planForm.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const id = document.getElementById('routine-id').value;
-    const exercises = [...document.querySelectorAll('#exercises-container .exercise')].map(el => ({
-      name: el.querySelector('.exercise-name').value,
-      repetitions: el.querySelector('.exercise-reps').value,
-      instructions: el.querySelector('.exercise-instr').value,
-    })).filter(ex => ex.name.trim() !== '');
+    const id = document.getElementById('plan-id').value;
+    const meals = [...document.querySelectorAll('#meals-container .meal')].map(el => ({
+      name: el.querySelector('.meal-name').value,
+      type: el.querySelector('.meal-type').value,
+      description: el.querySelector('.meal-description').value,
+    })).filter(meal => meal.name.trim() !== '');
 
     const data = {
-      name: document.getElementById('routine-name').value,
-      description: document.getElementById('routine-description').value,
-      exercises,
+      name: document.getElementById('plan-name').value,
+      description: document.getElementById('plan-description').value,
+      startDate: document.getElementById('plan-start-date').value,
+      endDate: document.getElementById('plan-end-date').value,
+      meals,
     };
 
     if (id) {
-      await api.updateRoutine(id, data);
+      await api.updateMealPlan(id, data);
     } else {
-      await api.createRoutine(data);
+      await api.createMealPlan(data);
     }
 
-    closeModal(routineModal);
+    closeModal(planModal);
     loadData();
   });
 
-  routinesContainer.addEventListener('click', async (e) => {
+  plansContainer.addEventListener('click', async (e) => {
     const target = e.target;
     if (target.classList.contains('delete-btn')) {
         const id = target.dataset.id;
-        if(confirm('Are you sure you want to delete this routine?')) {
-            await api.deleteRoutine(id);
+        if(confirm('¿Estás seguro de que quieres eliminar este plan?')) {
+            await api.deleteMealPlan(id);
             loadData();
         }
     }
     if (target.classList.contains('edit-btn')) {
-        const id = target.dataset.id;
-        const routine = currentRoutines.find(r => r.id === id);
-        if (routine) {
-            resetRoutineForm();
-            document.getElementById('modal-title').textContent = 'Edit Routine';
-            document.getElementById('routine-id').value = routine.id;
-            document.getElementById('routine-name').value = routine.name;
-            document.getElementById('routine-description').value = routine.description;
-            routine.exercises.forEach(ex => addExerciseField(ex));
-            openModal(routineModal);
+        const id = parseInt(target.dataset.id, 10);
+        const plan = currentMealPlans.find(p => p.id === id);
+        if (plan) {
+            resetPlanForm();
+            document.getElementById('modal-title').textContent = 'Editar Plan de Alimentación';
+            document.getElementById('plan-id').value = plan.id;
+            document.getElementById('plan-name').value = plan.name;
+            document.getElementById('plan-description').value = plan.description;
+            document.getElementById('plan-start-date').value = new Date(plan.startDate).toISOString().split('T')[0];
+            document.getElementById('plan-end-date').value = new Date(plan.endDate).toISOString().split('T')[0];
+            document.getElementById('meals-container').innerHTML = '';
+            plan.meals.forEach(meal => addMealField(meal));
+            openModal(planModal);
         }
     }
   });
@@ -253,7 +264,7 @@ document.addEventListener('DOMContentLoaded', () => {
   assignForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     const data = {
-        routineId: document.getElementById('assign-routine-select').value,
+        mealPlanId: document.getElementById('assign-plan-select').value,
         userId: document.getElementById('assign-user-id').value,
     };
     const result = await api.createAssignment(data);
@@ -261,14 +272,14 @@ document.addEventListener('DOMContentLoaded', () => {
         closeModal(assignModal);
         loadData();
     } else {
-        alert(result.message || 'Failed to assign routine.');
+        alert(result.message || 'Error al asignar el plan.');
     }
   });
 
   assignmentsContainer.addEventListener('click', async (e) => {
     if (e.target.classList.contains('delete-assign-btn')) {
         const id = e.target.dataset.id;
-        if(confirm('Are you sure you want to delete this assignment?')) {
+        if(confirm('¿Estás seguro de que quieres eliminar esta asignación?')) {
             await api.deleteAssignment(id);
             loadData();
         }

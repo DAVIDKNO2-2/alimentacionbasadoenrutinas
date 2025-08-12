@@ -1,19 +1,19 @@
 const express = require('express');
 const router = express.Router();
-const controller = require('../controllers/routineController');
+const controller = require('../controllers/mealPlanController');
 
-// --- Routine Routes ---
-// GET all routines
-router.get('/routines', controller.getAllRoutines);
+// --- Meal Plan Routes ---
+// GET all meal plans
+router.get('/meal-plans', controller.getAllMealPlans);
 
-// POST a new routine
-router.post('/routines', controller.createRoutine);
+// POST a new meal plan
+router.post('/meal-plans', controller.createMealPlan);
 
-// PUT to update a routine
-router.put('/routines/:id', controller.updateRoutine);
+// PUT to update a meal plan
+router.put('/meal-plans/:id', controller.updateMealPlan);
 
-// DELETE a routine
-router.delete('/routines/:id', controller.deleteRoutine);
+// DELETE a meal plan
+router.delete('/meal-plans/:id', controller.deleteMealPlan);
 
 
 // --- Assignment Routes ---

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Trainer Dashboard</title>
+  <title>Dashboard de Nutrición</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -11,23 +11,23 @@
   <div class="container">
     <header>
       <div>
-        <h1>Trainer Dashboard</h1>
-        <p>Manage exercise routines and assignments</p>
+        <h1>Dashboard de Nutrición</h1>
+        <p>Gestiona planes de alimentación y asignaciones</p>
       </div>
       <div class="actions">
-        <button id="new-routine-btn">New Routine</button>
-        <button id="assign-routine-btn">Assign Routine</button>
+        <button id="new-plan-btn">Nuevo Plan</button>
+        <button id="assign-plan-btn">Asignar Plan</button>
       </div>
     </header>
 
     <div class="tabs">
-      <button class="tab-link active" data-tab="routines">Routines</button>
-      <button class="tab-link" data-tab="assignments">Assignments</button>
+      <button class="tab-link active" data-tab="plans">Planes</button>
+      <button class="tab-link" data-tab="assignments">Asignaciones</button>
     </div>
 
     <main>
-      <div id="routines" class="tab-content active">
-        <!-- Routines will be rendered here by JS -->
+      <div id="plans" class="tab-content active">
+        <!-- Meal plans will be rendered here by JS -->
       </div>
       <div id="assignments" class="tab-content">
         <!-- Assignments will be rendered here by JS -->
@@ -35,51 +35,61 @@
     </main>
   </div>
 
-  <!-- Modal for Creating/Editing a Routine -->
-  <div id="routine-modal" class="modal">
+  <!-- Modal for Creating/Editing a Meal Plan -->
+  <div id="plan-modal" class="modal">
     <div class="modal-content">
       <span class="close-btn">&times;</span>
-      <h2 id="modal-title">Create New Routine</h2>
-      <form id="routine-form">
-        <input type="hidden" id="routine-id">
+      <h2 id="modal-title">Crear Nuevo Plan de Alimentación</h2>
+      <form id="plan-form">
+        <input type="hidden" id="plan-id">
         <div class="form-group">
-          <label for="routine-name">Routine Name</label>
-          <input type="text" id="routine-name" required>
+          <label for="plan-name">Nombre del Plan</label>
+          <input type="text" id="plan-name" required>
         </div>
         <div class="form-group">
-          <label for="routine-description">Description</label>
-          <textarea id="routine-description"></textarea>
+          <label for="plan-description">Descripción</label>
+          <textarea id="plan-description"></textarea>
         </div>
-        <h3>Exercises</h3>
-        <div id="exercises-container">
-          <!-- Exercises will be rendered here by JS -->
+        <div class="form-group-inline">
+            <div class="form-group">
+              <label for="plan-start-date">Fecha de Inicio</label>
+              <input type="date" id="plan-start-date" required>
+            </div>
+            <div class="form-group">
+              <label for="plan-end-date">Fecha de Fin</label>
+              <input type="date" id="plan-end-date" required>
+            </div>
         </div>
-        <button type="button" id="add-exercise-btn">Add Exercise</button>
+        <h3>Comidas</h3>
+        <div id="meals-container">
+          <!-- Meals will be rendered here by JS -->
+        </div>
+        <button type="button" id="add-meal-btn">Añadir Comida</button>
         <div class="form-actions">
-          <button type="submit" id="save-routine-btn">Save Routine</button>
+          <button type="submit" id="save-plan-btn">Guardar Plan</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Modal for Assigning a Routine -->
+  <!-- Modal for Assigning a Plan -->
   <div id="assign-modal" class="modal">
     <div class="modal-content">
       <span class="close-btn">&times;</span>
-      <h2>Assign Routine</h2>
+      <h2>Asignar Plan</h2>
       <form id="assign-form">
         <div class="form-group">
-          <label for="assign-routine-select">Select Routine</label>
-          <select id="assign-routine-select" required>
+          <label for="assign-plan-select">Seleccionar Plan</label>
+          <select id="assign-plan-select" required>
             <!-- Options will be populated by JS -->
           </select>
         </div>
         <div class="form-group">
-          <label for="assign-user-id">User ID</label>
+          <label for="assign-user-id">ID de Usuario</label>
           <input type="text" id="assign-user-id" placeholder="e.g., user123" required>
         </div>
         <div class="form-actions">
-          <button type="submit">Assign</button>
+          <button type="submit">Asignar</button>
         </div>
       </form>
     </div>
